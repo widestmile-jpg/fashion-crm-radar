@@ -31,7 +31,9 @@
     "reporting_period": "previous completed Monday–Sunday week (Europe/Moscow)",
     "topline": "Date range first; then 2–4 factual major news/occasions of the week",
     "special_reports": "No separate Black Friday audit: always part of relevant weekly digest",
-    "presentation": "Concise, utilitarian; no slogans, metric badges, redundant tables, pattern-analysis sections or filter stacks; group by brand; short brand takeaway; source email titles/preheaders and web links"
+    "presentation": "Concise, utilitarian; no slogans, metric badges, redundant tables, pattern-analysis sections or filter stacks; group by brand; short brand takeaway; source email titles/preheaders and web links",
+    "link_quality": "Before publication, validate the actual reader-facing web-version destination by fetching/rendering it; never infer a working page solely from a newsletter href. Fix HTML escaping once only. Remove inaccessible links or mark as unverified, never use product CTA in place of original email.",
+    "monitoring_scope": "Search ALL 48 listed brands plus Benetton/Sisley global in relevant reporting week. Match actual sender domains and aliases, not just literal brand names; distinguish no mail found, received without accessible web version, and verified publishable reference."
   },
   "global_brands": [
     "Benetton Global",

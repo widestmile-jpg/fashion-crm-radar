@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preserve the previous published homepage before/after any future index update."""
+"""Archive a dated published edition when the homepage period changes."""
 from pathlib import Path
 import subprocess
 import re
@@ -11,28 +11,32 @@ def git(*args):
 try:
     previous = git("show", "HEAD^:index.html")
 except subprocess.CalledProcessError:
-    raise SystemExit("No previous homepage to archive")
-old_revision = git("rev-parse", "HEAD^").strip()
+    raise SystemExit(0)
 current = (root / "index.html").read_text(encoding="utf-8")
-if previous == current:
+def title(document):
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", document, re.S)
+    return re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else ""
+old_period, new_period = title(previous), title(current)
+if not old_period or old_period == new_period:
+    print("Reporting period unchanged; no archived issue needed")
     raise SystemExit(0)
 
-issue = root / "issues" / ("snapshot-" + old_revision[:12] + ".html")
+issue = root / "issues" / ("snapshot-" + git("rev-parse", "HEAD^").strip()[:12] + ".html")
 if not issue.exists():
-    content = previous.replace('href="archive.html"', 'href="../archive.html"').replace('href="index.html"', 'href="../index.html"').replace('href="annual-audit.html">Годовой аудит</a>', '')
+    content = previous.replace('href="archive.html"', 'href="../archive.html"').replace('href="index.html"', 'href="../index.html"').replace('href="assets/radar.css"', 'href="../assets/radar.css"')
     issue.parent.mkdir(exist_ok=True)
     issue.write_text(content, encoding="utf-8")
 
 archive_path = root / "archive.html"
 archive = archive_path.read_text(encoding="utf-8")
 uri = "issues/" + issue.name
-if uri not in archive:
-    dates = re.search(r'<p class="meta">([^<]+)</p>', previous)
-    label = dates.group(1).strip() if dates else "Сохранённый выпуск " + old_revision[:8]
-    entry = '<article><h2><a href="' + uri + '">' + html.escape(label) + '</a></h2><p>Предыдущая опубликованная версия Fashion CRM Radar.</p></article>'
-    marker = '<section id="production-issues" aria-label="Выпуски">'
-    if marker not in archive:
-        raise SystemExit("Archive marker missing. Refusing to rewrite.")
-    archive = archive.replace(marker, marker + entry, 1)
-    archive_path.write_text(archive, encoding="utf-8")
-print("Archived previous homepage:", uri)
+if old_period in archive:
+    print("Prior period already present in archive:", old_period)
+    raise SystemExit(0)
+entry = '<article class="archive-entry"><h2><a href="' + uri + '">' + html.escape(old_period) + '</a></h2><p>Предыдущий выпуск Fashion CRM Radar.</p></article>'
+marker = '<section class="archive-list">'
+if marker not in archive:
+    raise SystemExit("Archive marker missing. Refusing to rewrite.")
+archive = archive.replace(marker, marker + entry, 1)
+archive_path.write_text(archive, encoding="utf-8")
+print("Archived previous period:", old_period)
